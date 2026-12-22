@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雲華佗新功能｜本機互動操作教學</title>
+<style>
+:root{color-scheme:light;--ink:#332738;--muted:#66566a;--blue:#673b62;--teal:#36685c;--line:#e7dce7;--page:#f8f4f7;--tint:#f6edf4;--accent:#9c5f83}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.65 "Microsoft JhengHei",system-ui,sans-serif;background:var(--page);color:var(--ink)}
+.wrap{max-width:1240px;margin:auto}
+h1{margin:.2em 0;font-size:clamp(28px,5vw,46px);line-height:1.25}
+h2,h3,h4{line-height:1.35;margin:0 0 .6em}
+p{margin:.4em 0 1em}
+main{padding:0 22px 44px}
+section{background:white;border:1px solid var(--line);border-radius:18px;margin-bottom:16px;padding:clamp(16px,3vw,30px);box-shadow:0 2px 10px #46234008}
+.player-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(210px,1fr);gap:18px}
+ .video-caption{margin:8px 0 0;padding:7px 12px;min-height:42px;background:var(--tint);border-radius:7px;color:var(--ink)}
+video{width:100%;aspect-ratio:1440/658;display:block;background:#281b2b;border-radius:9px}
+.chapters{display:grid;gap:7px;align-content:start}
+button,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:8px;background:white;color:var(--blue);padding:7px 12px;min-height:42px}
+button:not(:disabled):hover{background:#f0e2ed;color:#43263f}
+:focus-visible{outline:3px solid #956129;outline-offset:3px}
+.chapter{text-align:left;display:flex;gap:10px}
+.chapter[aria-current="true"],.primary{background:var(--blue);color:white;border-color:var(--blue)}
+.time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note,figcaption{color:var(--muted);font-size:.92rem}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.steps li{padding:16px;border:1px solid var(--line);border-radius:12px;min-width:0;display:flex;flex-direction:column}.steps figure{margin-top:auto;padding-top:8px}
+figure{margin:10px 0 0}
+figure button{padding:0;border:1px solid var(--line);overflow:hidden;display:block;max-width:100%;background:var(--tint)}
+figure img{display:block;max-width:100%;max-height:230px;object-fit:contain}
+dialog{width:min(96vw,1300px);max-height:92vh;border:0;border-radius:12px;padding:14px;color:var(--ink)}
+dialog::backdrop{background:#281b2bd6}
+dialog img{display:block;max-width:100%;max-height:75vh;margin:12px auto 0}
+.practice-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px}
+.menu,.practice-panel{background:var(--tint);border-radius:10px;padding:14px}
+.menu button{width:100%;text-align:left;margin-bottom:6px}
+.submenu{margin-left:10px}
+select{max-width:100%;margin:8px 0;padding:8px;background:white;border:1px solid #b9a8b8;border-radius:7px;color:var(--ink)}
+#feedback{padding:10px 13px;background:#e7f5f2;border-left:4px solid var(--teal);margin-top:14px}
+#feedback[data-error="true"]{background:#fff2df;border-color:#ba6617}
+.result{margin-top:12px;padding:13px;background:white;border:1px solid var(--line);border-radius:8px}
+.lesson-head{margin:0 0 16px;padding:clamp(16px,3vw,25px);border-left:4px solid var(--accent);border-radius:0 16px 16px 0;background:var(--tint)}
+.lesson-head h2{font-size:clamp(24px,4vw,34px);margin-bottom:.25em}
+.lesson-links{display:flex;gap:12px;flex-wrap:wrap}
+.lesson-links a{color:var(--blue);font-weight:600;text-underline-offset:3px}
+.lookup-options{display:flex;gap:8px;flex-wrap:wrap;margin:.6em 0}
+.lookup-options button[aria-pressed="true"]{background:var(--tint);color:var(--ink);border-color:var(--blue)}
+.ai-form input{display:block;width:min(100%,360px);padding:9px 10px;font:inherit;border:1px solid #b9a8b8;border-radius:7px;margin:.35em 0 .65em}
+.feedback{padding:10px 13px;background:#e7f5f2;border-left:4px solid var(--teal);margin-top:14px}
+.feedback[data-error="true"]{background:#fff2df;border-color:#ba6617}
+.file-picker{display:block;width:100%;margin:.7em 0;padding:10px;background:white;border:1px solid #b9a8b8;border-radius:8px;font:inherit}
+.action-link{display:inline-block;color:var(--blue);font-weight:600;text-underline-offset:3px}
+#marketing-result-list dt{font-weight:700;margin-top:.55em}
+#marketing-result-list dd{margin:0;overflow-wrap:anywhere}
+.backup-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.backup-actions a{display:inline-flex;align-items:center;min-height:42px;padding:7px 12px;background:white;border:1px solid var(--line);border-radius:8px}
+.wealth-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.wealth-fields input{display:block;width:100%;margin-top:4px;padding:8px;background:white;border:1px solid #b9a8b8;border-radius:7px;font:inherit}
+.wealth-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}
+.wealth-totals div{background:var(--tint);border-radius:7px;padding:9px}
+.wealth-totals dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:480px){.wealth-totals{grid-template-columns:1fr}}
+footer{color:var(--muted);font-size:.9rem}
+[hidden]{display:none!important}
+.home{padding:clamp(18px,4vw,48px) 22px 8px;background:linear-gradient(160deg,#f0e1eb 0%,var(--page) 70%)}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;overflow:hidden;background:#fff9fc;border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 40px #58284d15}
+.hero-copy{padding:clamp(18px,4vw,52px)}
+.hero h1{font-size:clamp(27px,4vw,51px);line-height:1.17;letter-spacing:.01em;margin:0 0 .4em}
+.hero p{color:var(--muted);max-width:28ch;margin:0 0 1.2rem}
+.hero-photo{display:block;width:100%;height:auto}
+.hero-link{display:inline-flex;align-items:center;gap:12px;background:var(--blue);color:#fff;border-radius:8px;text-decoration:none;padding:9px 15px;font-weight:700}
+.hero-link:hover{background:#4b2747}
+.course-index{padding:28px 0 20px}
+.course-index h2{font-size:1.3rem}
+.course-index nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.course-index a{display:flex;flex-direction:column;gap:4px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none}
+.course-index a:hover,.course-index a[aria-current="location"]{border-color:var(--accent);background:var(--tint)}
+.course-index a span{font-size:.85rem;line-height:1.45;color:var(--muted)}
+main article{margin-bottom:clamp(26px,5vw,62px)}
+[id]{scroll-margin-top:16px}
+.lesson-links{align-items:center;gap:8px 14px}
+.lesson-links a{display:inline-flex;align-items:center;min-height:38px}
+.back-to-courses{margin-left:auto}
+@media(min-width:960px){article:not(:first-of-type) .steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.course-index nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){
+  .home,main{padding-left:16px;padding-right:16px}
+  .hero,.player-grid,.steps,.practice-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-photo{grid-row:1}
+  .hero h1 br{display:none}
+  .course-index nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .back-to-courses{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header class="home" id="top">
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>雲華佗新功能<br>操作教學</h1>
+        <p>先看操作示範，再用本機練習熟悉流程。六堂課可依需要選讀。</p>
+        <a class="hero-link" href="#courses">選擇課程 <span aria-hidden="true">↓</span></a>
+      </div>
+      <img class="hero-photo" src="素材/yuki-hero.jpg" width="1672" height="941" alt="Yuki 個人形象照，畫面列出活力、堅毅、博學與革新">
+    </div>
+    <div class="course-index" id="courses">
+      <h2>課程總覽</h2>
+      <nav aria-label="選擇課程">
+        <a href="#rate-lesson"><strong>查詢商品宣告利率</strong><span>設定條件、查看歷史資料</span></a>
+        <a href="#ai-assistant"><strong>AI 智能助理</strong><span>查詢商品百科</span></a>
+        <a href="#ai-marketing"><strong>AI 智能行銷小幫手</strong><span>上傳商品檔、閱讀結果</span></a>
+        <a href="#system-backup"><strong>系統資料備份</strong><span>建立、下載與辨認還原</span></a>
+        <a href="#wealth-transfer"><strong>財富傳承</strong><span>輸入資產負債、查看淨值</span></a>
+        <a href="#friendly-links"><strong>友善連結</strong><span>依情境找查詢入口</span></a>
+      </nav>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+<article aria-labelledby="rate-lesson">
+  <div class="lesson-head">
+    <h2 id="rate-lesson">查詢商品宣告利率</h2>
+    <p>從商品管理找到查詢入口，選擇保險公司，再查看結果與歷史資料。</p>
+    <div class="lesson-links"><a href="#demo">影片示範</a><a href="#steps">圖文步驟</a><a href="#practice">動手練習</a><a class="back-to-courses" href="#courses">返回課程總覽 ↑</a></div>
+  </div>
+<section id="demo" aria-labelledby="demo-title">
+  <h2 id="demo-title">影片示範</h2>
+  <div class="player-grid">
+    <div><video id="video" controls playsinline preload="metadata" src="素材/demo.mp4" aria-label="查詢商品宣告利率操作錄影">
+      你的瀏覽器無法播放這段影片。
+    </video><p class="video-caption" aria-label="影片操作提示">從商品管理進入商品宣告利率。</p></div>
+    <div class="chapters" aria-label="影片章節">
+      <button class="chapter" data-seek="0"><span class="time">00:00</span>找到商品管理</button>
+      <button class="chapter" data-seek="8"><span class="time">00:08</span>設定查詢條件</button>
+      <button class="chapter" data-seek="18"><span class="time">00:18</span>查詢並看結果</button>
+      <button class="chapter" data-seek="31"><span class="time">00:31</span>看歷史資料</button>
+    </div>
+  </div>
+  <p class="note" id="video-note" role="status">點選章節會跳到該段並播放。播放器下方顯示操作提示，時間以本頁節錄影片為準。</p>
+</section>
+<section id="steps" aria-labelledby="steps-title">
+  <h2 id="steps-title">圖文操作步驟</h2>
+  <ol class="steps">
+    <li><h3>1. 開啟查詢入口</h3><p>從系統首頁左側展開「商品管理」，點選「商品宣告利率」。</p>
+      <figure><button class="zoom" aria-label="放大首頁選單"><img src="素材/word-1.png" alt="系統首頁左側選單，含商品管理入口"></button><figcaption>Word 首頁截圖局部 · 可點選放大</figcaption></figure></li>
+    <li><h3>2. 設定條件並查詢</h3><p>在「保險公司」下拉選單選公司。需要縮小範圍時，可依畫面填寫商品代碼或名稱、宣告利率區間，或選擇排名條件，接著按「查詢」。</p>
+      <figure><button class="zoom" aria-label="放大查詢條件畫面"><img src="素材/word-3.png" alt="宣告利率查詢欄位與查詢按鈕"></button><figcaption>Word 宣告利率截圖局部 · 可點選放大</figcaption></figure></li>
+    <li><h3>3. 核對結果</h3><p>從結果列表找到要查的商品。核對公司、商品名稱或代碼，以及列表所列的日期與宣告利率。</p>
+      <figure><button class="zoom" aria-label="放大查詢結果"><img src="素材/results.jpg" alt="錄影中的宣告利率查詢結果列表"></button><figcaption>操作錄影截圖 · 可點選放大</figcaption></figure></li>
+    <li><h3>4. 查看歷史資料</h3><p>點選目標商品列右側的歷史資料連結。依錄影示範，將「查詢區間」選為「全部」，按「查詢」後按年、月查看。</p>
+      <figure><button class="zoom" aria-label="放大歷史資料"><img src="素材/history.jpg" alt="錄影中的宣告利率歷史資料，依年度及月份呈現"></button><figcaption>操作錄影截圖 · 可點選放大</figcaption></figure></li>
+  </ol>
+</section>
+<section id="practice" aria-labelledby="practice-title">
+  <h2 id="practice-title">動手練習</h2>
+  <p>請查詢「示範甲人壽」的商品宣告利率，再打開歷史資料。練習使用虛構資料。</p>
+  <div class="practice-grid">
+    <div class="menu" aria-label="模擬功能選單">
+      <button type="button" class="wrong">客戶管理</button>
+      <button type="button" id="products" aria-expanded="false" aria-controls="product-menu">商品管理 ▾</button>
+      <div class="submenu" id="product-menu" hidden>
+        <button type="button" class="wrong">商品百科</button>
+        <button type="button" id="rate">商品宣告利率</button>
+      </div>
+      <button type="button" class="wrong">需求分析</button>
+    </div>
+    <div class="practice-panel">
+      <h3 id="panel-title">系統首頁</h3>
+      <p id="start-tip">從左側功能選單開始。</p>
+      <form id="query" hidden>
+        <label for="company">保險公司</label><br>
+        <select id="company"><option value="">請選擇</option><option value="a">示範甲人壽</option><option value="b">示範乙人壽</option></select>
+        <button class="primary" type="submit">查詢</button>
+      </form>
+      <div id="result" class="result" hidden>
+        <strong>示範甲人壽｜練習商品 A</strong>
+        <p>宣告日期與利率請以正式查詢畫面及適用公告為準。</p>
+        <button type="button" id="history" aria-controls="history-panel" aria-expanded="false">查看歷史資料</button>
+      </div>
+      <div id="history-panel" class="result" hidden><strong>練習商品 A 的歷史資料</strong><p>正式畫面會依年份與月份列出已公布的宣告利率。</p></div>
+    </div>
+  </div>
+  <p id="feedback" role="status"></p>
+  <button type="button" id="reset">重新練習</button>
+</section>
+</article>
+<article aria-labelledby="ai-assistant">
+  <div class="lesson-head">
+    <h2 id="ai-assistant">AI 智能助理</h2>
+    <p>從首頁打開智能助理，輸入商品名稱，找到正確的商品百科。</p>
+    <div class="lesson-links"><a href="#ai-demo">影片示範</a><a href="#ai-steps">圖文步驟</a><a href="#ai-practice">動手練習</a><a class="back-to-courses" href="#courses">返回課程總覽 ↑</a></div>
+  </div>
+  <section id="ai-demo" aria-labelledby="ai-demo-title">
+    <h3 id="ai-demo-title">影片示範</h3>
+    <div class="player-grid">
+      <div>
+        <video id="ai-video" controls playsinline preload="metadata" src="素材/assistant.mp4" aria-label="AI 智能助理百科查詢操作錄影">你的瀏覽器無法播放這段影片。</video>
+        <p class="video-caption" aria-label="影片操作提示">在首頁找右下角的「智能助理」。</p>
+      </div>
+      <div class="chapters" aria-label="智能助理影片章節">
+        <button class="chapter" data-seek="0"><span class="time">00:00</span>打開智能助理</button>
+        <button class="chapter" data-seek="5"><span class="time">00:05</span>選擇百科查詢</button>
+        <button class="chapter" data-seek="8"><span class="time">00:08</span>輸入商品名稱</button>
+        <button class="chapter" data-seek="13"><span class="time">00:13</span>看結果並開啟百科</button>
+      </div>
+    </div>
+    <p class="note video-note" role="status">點選章節會跳到該段並播放。播放器下方顯示操作提示。</p>
+  </section>
+  <section id="ai-steps" aria-labelledby="ai-steps-title">
+    <h3 id="ai-steps-title">圖文操作步驟</h3>
+    <ol class="steps">
+      <li><h4>1. 打開智能助理</h4><p>回到雲華佗首頁。可點右下角的「智能助理」浮動按鈕，也可用首頁上方的同名快捷按鈕。</p>
+        <figure><button class="zoom" aria-label="放大首頁智能助理快捷按鈕"><img src="素材/assistant-home.png" alt="首頁上方的智能助理快捷按鈕，已加框標示"></button><figcaption>Word 首頁截圖局部 · 可點選放大</figcaption></figure></li>
+      <li><h4>2. 選百科查詢並輸入名稱</h4><p>點「百科查詢」，在輸入欄填商品名稱後送出。錄影用麥克風說出公司和商品關鍵字。若用語音，確認辨識文字再送出。</p>
+        <figure><button class="zoom" aria-label="放大百科查詢和輸入欄"><img src="素材/assistant-panel.png" alt="智能助理的百科查詢按鈕、文字輸入欄、麥克風和送出按鈕"></button><figcaption>Word 智能助理截圖局部 · 可點選放大</figcaption></figure></li>
+      <li><h4>3. 比對結果並開啟百科</h4><p>查詢可能出現多筆相似商品。左右瀏覽結果卡，核對公司、商品名稱與代碼，再點對應商品名稱開啟百科。</p>
+        <figure><button class="zoom" aria-label="放大百科查詢結果卡"><img src="素材/assistant-results.jpg" alt="錄影中智能助理列出多筆名稱相近的商品結果"></button><figcaption>操作錄影截圖 · 可點選放大</figcaption></figure></li>
+    </ol>
+  </section>
+  <section id="ai-practice" aria-labelledby="ai-practice-title">
+    <h3 id="ai-practice-title">動手練習</h3>
+    <p>找出「安心醫療示範商品 A」的百科。練習採虛構商品，在本頁模擬查詢。</p>
+    <div class="practice-grid">
+      <div class="menu" aria-label="模擬首頁功能">
+        <button id="ai-open" aria-controls="ai-panel" aria-expanded="false">智能助理</button>
+      </div>
+      <div class="practice-panel">
+        <p id="ai-start-tip">先從首頁打開智能助理。</p>
+        <div id="ai-panel" hidden>
+          <h4>智能助理</h4>
+          <div class="lookup-options">
+            <button id="ai-customer">客戶查詢</button>
+            <button id="ai-search" aria-controls="ai-form" aria-pressed="false">百科查詢</button>
+          </div>
+          <form id="ai-form" class="ai-form" hidden>
+            <label for="ai-name">輸入商品名稱</label>
+            <input id="ai-name" type="text" autocomplete="off" maxlength="80">
+            <div class="lookup-options">
+              <button type="button" id="ai-example">填入練習商品名稱</button>
+              <button class="primary" type="submit">送出查詢</button>
+            </div>
+          </form>
+          <div id="ai-results" class="result" hidden>
+            <strong>模擬查詢結果</strong>
+            <div class="lookup-options">
+              <button type="button" id="ai-other">安心醫療示範商品 B</button>
+              <button type="button" id="ai-match">安心醫療示範商品 A</button>
+            </div>
+          </div>
+          <div id="ai-detail" class="result" hidden tabindex="-1">
+            <strong>商品百科｜安心醫療示範商品 A</strong>
+            <p>示範代碼 DEMO-A。正式畫面可在此核對商品名稱與代碼。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p id="ai-feedback" class="feedback" role="status"></p>
+    <button type="button" id="ai-reset">重新練習</button>
+  </section>
+</article>
+<article aria-labelledby="ai-marketing">
+  <div class="lesson-head">
+    <h2 id="ai-marketing">AI 智能行銷小幫手</h2>
+    <p>從客戶管理找到入口，上傳商品資料，並閱讀分析結果。</p>
+    <div class="lesson-links"><a href="#marketing-demo">影片示範</a><a href="#marketing-steps">圖文步驟</a><a href="#marketing-practice">動手練習</a><a class="back-to-courses" href="#courses">返回課程總覽 ↑</a></div>
+  </div>
+  <section id="marketing-demo" aria-labelledby="marketing-demo-title">
+    <h3 id="marketing-demo-title">影片示範</h3>
+    <div class="player-grid">
+      <div>
+        <video id="marketing-video" controls playsinline preload="metadata" src="素材/marketing.mp4" aria-label="AI 智能行銷小幫手上傳與分析操作錄影">你的瀏覽器無法播放這段影片。</video>
+        <p class="video-caption" aria-label="影片操作提示">從「客戶管理」找到「AI智能行銷小幫手」。</p>
+      </div>
+      <div class="chapters" aria-label="行銷小幫手影片章節">
+        <button class="chapter" data-seek="0"><span class="time">00:00</span>找到上傳入口</button>
+        <button class="chapter" data-seek="7"><span class="time">00:07</span>點選上傳區</button>
+        <button class="chapter" data-seek="9"><span class="time">00:09</span>按上傳並分析</button>
+        <button class="chapter" data-seek="14"><span class="time">00:14</span>查看分析結果</button>
+      </div>
+    </div>
+    <p class="note video-note" role="status">點選章節會跳到該段並播放。影片略去挑選檔案的等待與資料夾畫面。</p>
+  </section>
+  <section id="marketing-steps" aria-labelledby="marketing-steps-title">
+    <h3 id="marketing-steps-title">圖文操作步驟</h3>
+    <ol class="steps">
+      <li><h4>1. 找到行銷小幫手</h4><p>從左側展開「客戶管理」，點選「AI智能行銷小幫手」。</p>
+        <figure><button class="zoom" aria-label="放大功能入口"><img src="素材/marketing-menu.png" alt="客戶管理下方的 AI 智能行銷小幫手入口"></button><figcaption>Word 功能截圖局部 · 可點選放大</figcaption></figure></li>
+      <li><h4>2. 選檔並上傳分析</h4><p>點選上傳區或拖曳商品檔案。依錄影與截圖，系統支援 JSON、CSV 或 PDF。確認選到的檔案，再按「上傳並分析」。</p>
+        <figure><button class="zoom" aria-label="放大選檔與分析按鈕"><img src="素材/marketing-upload.png" alt="上傳資料區、支援檔案格式與上傳並分析按鈕"></button><figcaption>Word 上傳截圖局部 · 可點選放大</figcaption></figure></li>
+      <li><h4>3. 閱讀分析結果</h4><p>先核對分析頁上的商品名稱，再看推薦理由、商品亮點和風險提示。正式對外使用前，回到適用商品的原始資料核對內容。</p>
+        <figure><button class="zoom" aria-label="放大分析結果"><img src="素材/marketing-results.jpg" alt="錄影中的保險適配性分析，含商品名稱、圖表、推薦理由和商品亮點"></button><figcaption>操作錄影截圖 · 可點選放大</figcaption></figure></li>
+    </ol>
+  </section>
+  <section id="marketing-practice" aria-labelledby="marketing-practice-title">
+    <h3 id="marketing-practice-title">動手練習</h3>
+    <p>先下載虛構商品檔，再從「選擇檔案」把它選回來。練習檔只在這個網頁讀取，結果為本機示範。</p>
+    <p><a class="action-link" href="data:application/json;base64,ewogICJwcmFjdGljZUlkIjogImh1YXR1by1tYXJrZXRpbmctZGVtby12MSIsCiAgInByb2R1Y3QiOiAi5a6J5b+D5L2P6Zmi57e057+S5pa55qGIIiwKICAiZmVhdHVyZSI6ICLku6XkvY/pmaLmnJ/plpPnmoTml6XpoY3oo5zosrzngrrmlZnlrbjmg4XlooPjgIIiLAogICJhdWRpZW5jZSI6ICLmg7PlhYjkuobop6PkvY/pmaLmnJ/plpPmnInlk6rkupvml6XluLjmlK/lh7rnmoTkurrjgIIiLAogICJyZXZpZXciOiAi5q2j5byP5L2/55So5YmN77yM5oeJ5qC45bCN6YGp55So5qKd5qy+44CB57Wm5LuY5qKd5Lu25Y+K6ZmQ5Yi244CCIiwKICAibm90ZSI6ICLomZvmp4vmlZnmnZDvvIznhKHlr6bpmpvkv53osrvjgIHkv53poY3miJblrqLmiLbos4fmlpnjgIIiCn0NCg==" download="marketing-practice.json">下載虛構商品檔（JSON）</a></p>
+    <form id="marketing-form" class="practice-panel">
+      <label for="marketing-file">選擇練習檔案</label>
+      <input id="marketing-file" class="file-picker" type="file" accept=".json,application/json">
+      <button type="submit" class="primary">上傳並分析</button>
+      <button type="button" id="marketing-reset">重新練習</button>
+    </form>
+    <p id="marketing-feedback" class="feedback" role="status">請下載並選擇練習檔案。</p>
+    <div id="marketing-output" class="result" hidden tabindex="-1">
+      <h4>模擬分析結果</h4>
+      <p id="marketing-product"></p>
+      <details id="marketing-details">
+        <summary>查看分析重點</summary>
+        <dl id="marketing-result-list">
+          <dt>商品亮點</dt><dd id="marketing-feature"></dd>
+          <dt>適合討論的對象</dt><dd id="marketing-audience"></dd>
+          <dt>人工覆核</dt><dd id="marketing-review"></dd>
+        </dl>
+      </details>
+    </div>
+  </section>
+</article>
+<article aria-labelledby="system-backup">
+  <div class="lesson-head">
+    <h2 id="system-backup">系統資料備份</h2>
+    <p>建立一筆備份、下載指定版本，再辨認還原按鈕。</p>
+    <div class="lesson-links"><a href="#backup-demo">影片示範</a><a href="#backup-steps">圖文步驟</a><a href="#backup-practice">動手練習</a><a class="back-to-courses" href="#courses">返回課程總覽 ↑</a></div>
+  </div>
+  <section id="backup-demo" aria-labelledby="backup-demo-title">
+    <h3 id="backup-demo-title">影片示範</h3>
+    <div class="player-grid">
+      <div>
+        <video id="backup-video" controls playsinline preload="metadata" src="素材/backup.mp4" aria-label="雲華佗備份客管資料操作錄影">你的瀏覽器無法播放這段影片。</video>
+        <p class="video-caption" aria-label="影片操作提示">從左側展開「系統管理」。</p>
+      </div>
+      <div class="chapters" aria-label="資料備份影片章節">
+        <button class="chapter" data-seek="0"><span class="time">00:00</span>找備份入口</button>
+        <button class="chapter" data-seek="16"><span class="time">00:16</span>建立備份</button>
+        <button class="chapter" data-seek="21"><span class="time">00:21</span>確認備份成功</button>
+        <button class="chapter" data-seek="32"><span class="time">00:32</span>辨認下載與還原</button>
+      </div>
+    </div>
+    <p class="note video-note" role="status">點選章節會跳到該段並播放。最後一段用清單畫面辨認各列按鈕。</p>
+  </section>
+  <section id="backup-steps" aria-labelledby="backup-steps-title">
+    <h3 id="backup-steps-title">圖文操作步驟</h3>
+    <ol class="steps">
+      <li><h4>1. 進入備份畫面</h4><p>從左側展開「系統管理」，再點「備份客管資料」。</p>
+        <figure><button class="zoom" aria-label="放大備份客管資料入口"><img src="素材/backup-menu.png" alt="系統管理選單和備份客管資料入口"></button><figcaption>Word 選單截圖局部 · 可點選放大</figcaption></figure></li>
+      <li><h4>2. 建立備份並確認</h4><p>點右上角的「備份」，等畫面顯示備份成功。按「確認」後，回清單核對新增紀錄的備份時間。截圖版本顯示最多保留 10 次。</p>
+        <figure><button class="zoom" aria-label="放大建立備份按鈕"><img src="素材/backup-create.png" alt="備份清單標題、保留筆數提示和右上方備份按鈕"></button><figcaption>Word 備份頁截圖局部 · 可點選放大</figcaption></figure></li>
+      <li><h4>3. 下載備份並辨認還原</h4><p>先核對要保留的備份時間，再在該列點「下載備份」。同列旁邊是「還原備份」，用於取回所選備份中的客管資料。只想留一份檔案時，請點下載。</p>
+        <figure><button class="zoom" aria-label="放大下載與還原按鈕"><img src="素材/backup-actions.png" alt="備份清單的執行欄含下載備份、還原備份與刪除備份"></button><figcaption>Word 清單截圖局部 · 可點選放大</figcaption></figure></li>
+    </ol>
+  </section>
+  <section id="backup-practice" aria-labelledby="backup-practice-title">
+    <h3 id="backup-practice-title">動手練習</h3>
+    <p>建立一筆虛構備份，下載練習檔，再點出同一列的「還原備份」。這裡辨認按鈕時只會顯示提示。</p>
+    <div class="practice-grid">
+      <div class="menu" aria-label="模擬系統選單">
+        <button type="button" id="backup-system" aria-expanded="false" aria-controls="backup-menu">系統管理 ▾</button>
+        <div id="backup-menu" class="submenu" hidden><button type="button" id="backup-open" aria-controls="backup-panel">備份客管資料</button></div>
+      </div>
+      <div class="practice-panel">
+        <p id="backup-start-tip">先從系統管理找備份功能。</p>
+        <div id="backup-panel" hidden>
+          <h4>備份清單</h4>
+          <button type="button" id="backup-create" class="primary">備份</button>
+          <p id="backup-empty">目前沒有練習備份。</p>
+          <div id="backup-row" class="result" hidden>
+            <strong>雲華佗練習備份</strong>
+            <div id="backup-time"></div>
+            <div class="backup-actions">
+              <a id="backup-download" class="action-link" download="huatuo-backup-practice.txt">下載備份</a>
+              <button type="button" id="backup-restore">還原備份</button>
+              <button type="button" id="backup-delete">刪除備份</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p id="backup-feedback" class="feedback" role="status">請點選「系統管理」。</p>
+    <button type="button" id="backup-reset">重新練習</button>
+  </section>
+</article>
+<article aria-labelledby="wealth-transfer">
+  <div class="lesson-head">
+    <h2 id="wealth-transfer">財富傳承</h2>
+    <p>從需求分析找到入口，整理資產和負債，再進入傳承試算。</p>
+    <div class="lesson-links"><a href="#wealth-demo">影片示範</a><a href="#wealth-steps">圖文步驟</a><a href="#wealth-practice">動手練習</a><a class="back-to-courses" href="#courses">返回課程總覽 ↑</a></div>
+  </div>
+  <section id="wealth-demo" aria-labelledby="wealth-demo-title">
+    <h3 id="wealth-demo-title">影片示範</h3>
+    <div class="player-grid">
+      <div>
+        <video id="wealth-video" controls playsinline preload="metadata" src="素材/wealth.mp4" aria-label="雲華佗財富傳承操作錄影">你的瀏覽器無法播放這段影片。</video>
+        <p class="video-caption" aria-label="影片操作提示">在「需求分析」選單下找到「財富傳承」。</p>
+      </div>
+      <div class="chapters" aria-label="財富傳承影片章節">
+        <button class="chapter" data-seek="0"><span class="time">00:00</span>找到財富傳承</button>
+        <button class="chapter" data-seek="5"><span class="time">00:05</span>開啟財富傳承試算</button>
+        <button class="chapter" data-seek="11"><span class="time">00:11</span>核對資產和負債</button>
+        <button class="chapter" data-seek="29"><span class="time">00:29</span>開始計算與看結果</button>
+      </div>
+    </div>
+    <p class="note video-note" role="status">影片節錄操作畫面，略去查找客戶的過程。畫面中的金額是原錄影的示例。</p>
+  </section>
+  <section id="wealth-steps" aria-labelledby="wealth-steps-title">
+    <h3 id="wealth-steps-title">圖文操作步驟</h3>
+    <ol class="steps">
+      <li><h4>1. 找到入口並開啟試算</h4><p>在左側「需求分析」選單中點選「財富傳承」，向下找到「財富傳承試算」。</p>
+        <figure><button class="zoom" aria-label="放大財富傳承入口"><img src="素材/wealth-menu.png" alt="需求分析選單和財富傳承入口"></button><figcaption>Word 選單截圖局部 · 可點選放大</figcaption></figure></li>
+      <li><h4>2. 核對資料和資產淨值</h4><p>依正式系統畫面填寫基本資料，核對流動與固定資產、流動與長期負債。金額欄位顯示「元」，確認資產淨值後點「開始計算」。</p>
+        <figure><button class="zoom" aria-label="放大資產負債欄位"><img src="素材/wealth-fields.jpg" alt="流動資產、固定資產、流動負債、長期負債與開始計算按鈕"></button><figcaption>錄影表單截圖局部 · 可點選放大</figcaption></figure></li>
+      <li><h4>3. 查看試算結果</h4><p>辨認結果頁的「一般情況」與「積極規劃財富傳承」兩欄。閱讀前先核對使用的是哪組資料、金額單位和試算條件。</p>
+        <figure><button class="zoom" aria-label="放大正式畫面的結果欄"><img src="素材/wealth-results.jpg" alt="試算結果頁的一般情況和積極規劃財富傳承兩個欄位"></button><figcaption>錄影結果截圖局部 · 可點選放大</figcaption></figure></li>
+    </ol>
+  </section>
+  <section id="wealth-practice" aria-labelledby="wealth-practice-title">
+    <h3 id="wealth-practice-title">動手練習</h3>
+    <p><strong>虛構案例｜林家</strong>。流動資產 300 萬元、固定資產 1,200 萬元、流動負債 20 萬元、長期負債 380 萬元。</p>
+    <p>將案例數字填入下方。本練習以「萬元」輸入，只計算資產、負債與淨值，供核對資料。</p>
+    <form id="wealth-form" class="practice-panel">
+      <div class="wealth-fields">
+        <label>流動資產（萬元）<input id="wealth-liquid-assets" type="number" min="0" max="100000000" step="1" inputmode="numeric" required></label>
+        <label>固定資產（萬元）<input id="wealth-fixed-assets" type="number" min="0" max="100000000" step="1" inputmode="numeric" required></label>
+        <label>流動負債（萬元）<input id="wealth-current-debts" type="number" min="0" max="100000000" step="1" inputmode="numeric" required></label>
+        <label>長期負債（萬元）<input id="wealth-long-debts" type="number" min="0" max="100000000" step="1" inputmode="numeric" required></label>
+      </div>
+      <button class="primary" type="submit">開始試算</button>
+      <button type="reset">重新練習</button>
+    </form>
+    <p id="wealth-feedback" class="feedback" role="status">請填入林家的四筆金額，再按「開始試算」。</p>
+    <div id="wealth-output" class="result" hidden tabindex="-1">
+      <h4>資產淨值練習結果</h4>
+      <dl class="wealth-totals">
+        <div><dt>資產總額</dt><dd id="wealth-assets"></dd></div>
+        <div><dt>負債總額</dt><dd id="wealth-debts"></dd></div>
+        <div><dt>資產淨值</dt><dd id="wealth-net"></dd></div>
+      </dl>
+      <p id="wealth-equation"></p>
+    </div>
+  </section>
+</article>
+<article aria-labelledby="friendly-links">
+  <div class="lesson-head">
+    <h2 id="friendly-links">友善連結</h2>
+    <p>依照要辦的事，找到對應的查詢入口。</p>
+    <div class="lesson-links"><a href="#friendly-demo">影片示範</a><a href="#friendly-steps">圖文步驟</a><a href="#friendly-practice">動手練習</a><a class="back-to-courses" href="#courses">返回課程總覽 ↑</a></div>
+  </div>
+  <section id="friendly-demo" aria-labelledby="friendly-demo-title">
+    <h3 id="friendly-demo-title">影片示範</h3>
+    <div class="player-grid">
+      <div>
+        <video id="friendly-video" controls playsinline preload="metadata" src="素材/friendly-links.mp4" aria-label="友善連結操作錄影">你的瀏覽器無法播放這段影片。</video>
+        <p class="video-caption" aria-label="影片操作提示">在左側展開「友善連結」，點「關貿-查強制險」。</p>
+      </div>
+      <div class="chapters" aria-label="友善連結影片章節">
+        <button class="chapter" data-seek="0"><span class="time">00:00</span>關貿-查強制險</button>
+        <button class="chapter" data-seek="9"><span class="time">00:09</span>公會-查收件保額</button>
+        <button class="chapter" data-seek="16"><span class="time">00:16</span>勞保局e化服務</button>
+        <button class="chapter" data-seek="24"><span class="time">00:24</span>保險公司指南</button>
+      </div>
+    </div>
+    <p class="note video-note" role="status">點選章節會跳到對應的入口與錄影當時開啟的畫面。</p>
+  </section>
+  <section id="friendly-steps" aria-labelledby="friendly-steps-title">
+    <h3 id="friendly-steps-title">圖文操作步驟</h3>
+    <ol class="steps">
+      <li><h4>1. 展開友善連結</h4><p>在雲華佗左側選單找到「友善連結」，展開後可看到四個入口。</p>
+        <figure><button class="zoom" aria-label="放大四個友善連結入口"><img src="素材/friendly-menu.png" alt="友善連結選單，列出關貿查強制險、公會查收件保額、勞保局 e 化服務與保險公司指南"></button><figcaption>Word 選單截圖局部 · 可點選放大</figcaption></figure></li>
+      <li><h4>2. 依需求選查詢入口</h4><p>要找汽機車強制險入口，選「關貿-查強制險」。要找公會收件保額入口，選「公會-查收件保額」。需要勞保局線上服務，選「勞保局e化服務」。</p></li>
+      <li><h4>3. 查找各公司資訊</h4><p>要找保險公司客服電話、理賠 FAQ 或理賠表單，選「保險公司指南」。先找到要查的公司，再看對應欄位。</p>
+        <figure><button class="zoom" aria-label="放大保險公司指南欄位"><img src="素材/friendly-guide.jpg" alt="保險公司指南清單，含客服專線、客服時間、理賠 FAQ 和理賠表單欄位"></button><figcaption>錄影畫面 · 可點選放大</figcaption></figure></li>
+    </ol>
+  </section>
+  <section id="friendly-practice" aria-labelledby="friendly-practice-title">
+    <h3 id="friendly-practice-title">動手練習</h3>
+    <p>讀完情境後，點選你會使用的連結。選完會顯示提示，練習在本頁內進行。</p>
+    <div class="practice-panel">
+      <h4 id="friendly-scenario" tabindex="-1"></h4>
+      <div class="lookup-options" aria-labelledby="friendly-scenario">
+        <button type="button" data-friendly-answer="vehicle">關貿-查強制險</button>
+        <button type="button" data-friendly-answer="association">公會-查收件保額</button>
+        <button type="button" data-friendly-answer="labor">勞保局e化服務</button>
+        <button type="button" data-friendly-answer="directory">保險公司指南</button>
+      </div>
+      <button type="button" id="friendly-next" class="primary" hidden>下一個情境</button>
+    </div>
+    <p id="friendly-feedback" class="feedback" role="status"></p>
+    <button type="button" id="friendly-reset">重新練習</button>
+  </section>
+</article>
+<footer>資料來源為本專案的雲華佗錄影與 Word 截圖。錄影中的數字是當時的畫面，實際利率以適用商品與期別的保險公司公告為準。</footer>
+</main>
+<dialog id="preview" aria-label="放大教學截圖">
+  <form method="dialog"><button>關閉圖片</button></form>
+  <img alt="">
+</dialog>
+<script>
+const byId = (id) => document.getElementById(id);
+function setupPlayer(sectionId, captions) {
+  const section = byId(sectionId);
+  const video = section.querySelector('video');
+  const chapters = [...section.querySelectorAll('.chapter')];
+  const note = section.querySelector('[role="status"]');
+  const caption = section.querySelector('.video-caption');
+  chapters.forEach((button) => button.addEventListener('click', async () => {
+    try {
+      video.currentTime = Number(button.dataset.seek);
+      await video.play();
+    } catch {
+      note.textContent = '請先按播放器的播放鍵，再點選章節。若影片無法載入，請確認素材資料夾與網頁放在一起。';
+    }
+  }));
+  function updateChapter() {
+    const current = chapters.findLast((button) => Number(button.dataset.seek) <= video.currentTime);
+    const [, message] = captions.findLast(([time]) => time <= video.currentTime);
+    if (caption.textContent !== message) caption.textContent = message;
+    chapters.forEach((button) => button.setAttribute('aria-current', String(button === current)));
+  }
+  video.addEventListener('timeupdate', updateChapter);
+  video.addEventListener('loadedmetadata', updateChapter);
+  video.addEventListener('error', () => {
+    note.textContent = '影片無法載入。請確認素材資料夾與網頁放在一起，並用 Chrome 或 Edge 開啟。';
+  });
+  return video;
+}
+
+const rateVideo = setupPlayer('demo', [
+  [0, '從商品管理進入商品宣告利率。'],
+  [8, '在「保險公司」下拉選單選擇要查詢的公司。'],
+  [18, '按「查詢」，在結果列表核對公司與商品。'],
+  [31, '點選商品列右側的歷史資料連結。'],
+  [34, '將「查詢區間」選為「全部」，按「查詢」。'],
+  [39, '按年份與月份查閱歷史資料。']
+]);
+
+const aiVideo = setupPlayer('ai-demo', [
+  [0, '在首頁找右下角的「智能助理」。'],
+  [5, '在智能助理選擇「百科查詢」。'],
+  [8, '輸入商品名稱。錄影中用麥克風說出公司與商品關鍵字。'],
+  [13, '核對清單中的公司、商品名稱和代碼。'],
+  [16, '點正確的商品名稱，開啟商品百科。']
+]);
+const marketingVideo = setupPlayer('marketing-demo', [
+  [0, '從「客戶管理」找到「AI智能行銷小幫手」。'],
+  [7, '點選上傳區，從電腦選擇要分析的商品檔。'],
+  [9, '確認檔案已選取，點「上傳並分析」。'],
+  [14, '核對商品名稱，閱讀推薦理由、商品亮點及風險提示。']
+]);
+const backupVideo = setupPlayer('backup-demo', [
+  [0, '從左側展開「系統管理」。'],
+  [5, '點選「備份客管資料」，開啟備份清單。'],
+  [16, '點右上角「備份」，等待系統處理。'],
+  [21, '看到備份成功後，按「確認」。'],
+  [32, '核對備份時間，再辨認同列的「下載備份」和「還原備份」。']
+]);
+const wealthVideo = setupPlayer('wealth-demo', [
+  [0, '在「需求分析」選單下找到「財富傳承」。'],
+  [5, '向下找到「財富傳承試算」，點選開啟。'],
+  [11, '核對資產和負債欄位，畫面上的金額以元顯示。'],
+  [29, '確認資產淨值，再點「開始計算」。'],
+  [32, '查看試算結果頁的兩種情境。']
+]);
+const friendlyVideo = setupPlayer('friendly-demo', [
+  [0, '在左側展開「友善連結」，點「關貿-查強制險」。'],
+  [9, '要找公會收件保額查詢，選「公會-查收件保額」。'],
+  [16, '要到勞保局的線上服務入口，選「勞保局e化服務」。'],
+  [24, '用「保險公司指南」找到公司的客服資訊或理賠欄位。']
+]);
+const lessonVideos = [rateVideo, aiVideo, marketingVideo, backupVideo, wealthVideo, friendlyVideo];
+lessonVideos.forEach((video) => video.addEventListener('play', () => {
+  lessonVideos.forEach((other) => {
+    if (other !== video) other.pause();
+  });
+}));
+
+const preview = byId('preview');
+const previewImage = preview.querySelector('img');
+document.querySelectorAll('.zoom').forEach((button) => button.addEventListener('click', () => {
+  const image = button.querySelector('img');
+  previewImage.src = image.src;
+  previewImage.alt = image.alt;
+  preview.showModal();
+}));
+
+const products = byId('products');
+const menu = byId('product-menu');
+const query = byId('query');
+const company = byId('company');
+const result = byId('result');
+const history = byId('history');
+const historyPanel = byId('history-panel');
+const feedback = byId('feedback');
+const title = byId('panel-title');
+const startTip = byId('start-tip');
+function showFeedback(message, error = false) {
+  feedback.textContent = message;
+  feedback.dataset.error = String(error);
+}
+function clearResults() {
+  result.hidden = true;
+  historyPanel.hidden = true;
+  history.setAttribute('aria-expanded', 'false');
+}
+function resetPractice() {
+  products.setAttribute('aria-expanded', 'false');
+  menu.hidden = true;
+  query.hidden = true;
+  query.reset();
+  clearResults();
+  title.textContent = '系統首頁';
+  startTip.hidden = false;
+  showFeedback('先點選「商品管理」。');
+}
+products.addEventListener('click', () => {
+  menu.hidden = !menu.hidden;
+  products.setAttribute('aria-expanded', String(!menu.hidden));
+  if (!menu.hidden && query.hidden) showFeedback('已展開商品管理，請點選「商品宣告利率」。');
+});
+document.querySelectorAll('.wrong').forEach((button) => button.addEventListener('click', () => {
+  showFeedback('這個功能無法查詢宣告利率。請從「商品管理」選擇「商品宣告利率」。', true);
+}));
+byId('rate').addEventListener('click', () => {
+  title.textContent = '宣告利率';
+  startTip.hidden = true;
+  query.hidden = false;
+  showFeedback('請選擇「示範甲人壽」，再按「查詢」。');
+  company.focus();
+});
+company.addEventListener('change', () => {
+  clearResults();
+  showFeedback('確認保險公司後，按「查詢」。');
+});
+query.addEventListener('submit', (event) => {
+  event.preventDefault();
+  clearResults();
+  if (company.value !== 'a') {
+    showFeedback('請先在保險公司選單選擇「示範甲人壽」。', true);
+    company.focus();
+    return;
+  }
+  result.hidden = false;
+  showFeedback('已查到示範商品。再點「查看歷史資料」，完成練習。');
+  history.focus();
+});
+history.addEventListener('click', () => {
+  historyPanel.hidden = false;
+  history.setAttribute('aria-expanded', 'true');
+  showFeedback('練習完成！你已從商品管理找到宣告利率，並打開歷史資料。');
+});
+byId('reset').addEventListener('click', () => {
+  resetPractice();
+  products.focus();
+});
+resetPractice();
+const aiOpen = byId('ai-open');
+const aiPanel = byId('ai-panel');
+const aiStartTip = byId('ai-start-tip');
+const aiSearch = byId('ai-search');
+const aiForm = byId('ai-form');
+const aiName = byId('ai-name');
+const aiResults = byId('ai-results');
+const aiDetail = byId('ai-detail');
+const aiFeedback = byId('ai-feedback');
+const exampleName = '安心醫療示範商品 A';
+
+function showAiFeedback(message, error = false) {
+  aiFeedback.textContent = message;
+  aiFeedback.dataset.error = String(error);
+}
+
+function clearAiResults() {
+  aiResults.hidden = true;
+  aiDetail.hidden = true;
+}
+
+function resetAiPractice() {
+  aiOpen.setAttribute('aria-expanded', 'false');
+  aiSearch.setAttribute('aria-pressed', 'false');
+  aiPanel.hidden = true;
+  aiStartTip.hidden = false;
+  aiForm.hidden = true;
+  aiForm.reset();
+  clearAiResults();
+  showAiFeedback('先點選「智能助理」。');
+}
+
+aiOpen.addEventListener('click', () => {
+  aiOpen.setAttribute('aria-expanded', 'true');
+  aiPanel.hidden = false;
+  aiStartTip.hidden = true;
+  if (aiForm.hidden) showAiFeedback('請選擇「百科查詢」。');
+  aiSearch.focus();
+});
+byId('ai-customer').addEventListener('click', () => {
+  showAiFeedback('要找商品資料，請選擇「百科查詢」。', true);
+});
+aiSearch.addEventListener('click', () => {
+  aiSearch.setAttribute('aria-pressed', 'true');
+  aiForm.hidden = false;
+  aiName.focus();
+  showAiFeedback('輸入「安心醫療示範商品 A」，或用按鈕帶入名稱，再送出。');
+});
+aiName.addEventListener('input', () => {
+  clearAiResults();
+  showAiFeedback('確認商品名稱後，按「送出查詢」。');
+});
+byId('ai-example').addEventListener('click', () => {
+  aiName.value = exampleName;
+  aiName.dispatchEvent(new Event('input'));
+  aiName.focus();
+});
+aiForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  clearAiResults();
+  const normalize = (value) => value.normalize('NFKC').replace(/\s+/g, '').toUpperCase();
+  if (normalize(aiName.value) !== normalize(exampleName)) {
+    showAiFeedback('請輸入「安心醫療示範商品 A」，也可以按「填入練習商品名稱」。', true);
+    aiName.focus();
+    return;
+  }
+  aiResults.hidden = false;
+  showAiFeedback('有兩個名稱相近的商品。請開啟名稱結尾為 A 的商品百科。');
+  byId('ai-other').focus();
+});
+byId('ai-other').addEventListener('click', () => {
+  aiDetail.hidden = true;
+  showAiFeedback('這一筆是商品 B。請找名稱結尾為 A 的商品。', true);
+});
+byId('ai-match').addEventListener('click', () => {
+  aiDetail.hidden = false;
+  aiDetail.focus();
+  showAiFeedback('練習完成！你已用智能助理找到並開啟正確的商品百科。');
+});
+byId('ai-reset').addEventListener('click', () => {
+  resetAiPractice();
+  aiOpen.focus();
+});
+resetAiPractice();
+const marketingForm = byId('marketing-form');
+const marketingFile = byId('marketing-file');
+const marketingFeedback = byId('marketing-feedback');
+const marketingOutput = byId('marketing-output');
+const marketingDetails = byId('marketing-details');
+const marketingFields = ['product', 'feature', 'audience', 'review'];
+let marketingAttempt = 0;
+
+function showMarketingFeedback(message, error = false) {
+  marketingFeedback.textContent = message;
+  marketingFeedback.dataset.error = String(error);
+}
+function clearMarketingResult() {
+  marketingOutput.hidden = true;
+  marketingDetails.open = false;
+  marketingFields.forEach((field) => { byId('marketing-' + field).textContent = ''; });
+}
+marketingFile.addEventListener('change', () => {
+  marketingAttempt += 1;
+  clearMarketingResult();
+  if (marketingFile.files.length) {
+    showMarketingFeedback('已選擇「' + marketingFile.files[0].name + '」。請按「上傳並分析」。');
+  } else {
+    showMarketingFeedback('請下載並選擇練習檔案。');
+  }
+});
+marketingForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const attempt = ++marketingAttempt;
+  clearMarketingResult();
+  const file = marketingFile.files[0];
+  if (!file) {
+    showMarketingFeedback('請先選擇下載的練習 JSON 檔。', true);
+    marketingFile.focus();
+    return;
+  }
+  if (!file.name.toLowerCase().endsWith('.json') || file.size > 16 * 1024) {
+    showMarketingFeedback('請選擇本課的小型練習 JSON 檔。', true);
+    return;
+  }
+  try {
+    const data = JSON.parse(await file.text());
+    if (attempt !== marketingAttempt) return;
+    if (data?.practiceId !== 'huatuo-marketing-demo-v1' ||
+        !marketingFields.every((field) => typeof data[field] === 'string' && data[field].trim())) {
+      showMarketingFeedback('這份檔案缺少練習資料。請重新下載本課的 JSON 檔。', true);
+      return;
+    }
+    marketingFields.forEach((field) => { byId('marketing-' + field).textContent = data[field]; });
+    marketingOutput.hidden = false;
+    marketingOutput.focus();
+    showMarketingFeedback('已顯示模擬結果，請展開「查看分析重點」。');
+  } catch {
+    if (attempt === marketingAttempt) showMarketingFeedback('無法讀取這份 JSON，請重新下載本課練習檔。', true);
+  }
+});
+marketingDetails.addEventListener('toggle', () => {
+  if (marketingDetails.open && !marketingOutput.hidden) {
+    showMarketingFeedback('練習完成！你已上傳練習檔，並查看商品分析重點。');
+  }
+});
+byId('marketing-reset').addEventListener('click', () => {
+  marketingAttempt += 1;
+  marketingForm.reset();
+  clearMarketingResult();
+  showMarketingFeedback('請下載並選擇練習檔案。');
+  marketingFile.focus();
+});
+const backupSystem = byId('backup-system');
+const backupMenu = byId('backup-menu');
+const backupOpen = byId('backup-open');
+const backupPanel = byId('backup-panel');
+const backupCreate = byId('backup-create');
+const backupRow = byId('backup-row');
+const backupDownload = byId('backup-download');
+const backupFeedback = byId('backup-feedback');
+let backupDownloadRequested = false;
+
+function showBackupFeedback(message, error = false) {
+  backupFeedback.textContent = message;
+  backupFeedback.dataset.error = String(error);
+}
+backupSystem.addEventListener('click', () => {
+  backupMenu.hidden = !backupMenu.hidden;
+  backupSystem.setAttribute('aria-expanded', String(!backupMenu.hidden));
+  if (!backupMenu.hidden && backupPanel.hidden) showBackupFeedback('請點「備份客管資料」。');
+});
+backupOpen.addEventListener('click', () => {
+  byId('backup-start-tip').hidden = true;
+  backupPanel.hidden = false;
+  if (backupRow.hidden) {
+    showBackupFeedback('請按「備份」，建立一筆練習紀錄。');
+    backupCreate.focus();
+  }
+});
+backupCreate.addEventListener('click', () => {
+  const time = new Date().toLocaleString('zh-TW', {hour12:false});
+  byId('backup-time').textContent = '備份時間 ' + time;
+  const content = '雲華佗備份教學練習檔\n建立時間 ' + time + '\n此檔為虛構文字示例，無客管資料，無法用於正式還原。\n';
+  backupDownload.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
+  backupRow.hidden = false;
+  byId('backup-empty').hidden = true;
+  backupCreate.disabled = true;
+  backupDownloadRequested = false;
+  showBackupFeedback('練習備份已建立。請選同一列的「下載備份」。');
+  backupDownload.focus();
+});
+backupDownload.addEventListener('click', () => {
+  backupDownloadRequested = true;
+  showBackupFeedback('已送出練習檔下載。接著點選同一列的「還原備份」以辨認位置。');
+});
+byId('backup-restore').addEventListener('click', () => {
+  if (!backupDownloadRequested) {
+    showBackupFeedback('你找到還原按鈕了。請先點「下載備份」，再回來辨認。', true);
+    return;
+  }
+  showBackupFeedback('練習完成！你已建立備份、點選下載，並辨認「還原備份」。這次點選只顯示提示。');
+});
+byId('backup-delete').addEventListener('click', () => {
+  showBackupFeedback('這是「刪除備份」。請找同一列的「下載備份」或「還原備份」。', true);
+});
+byId('backup-reset').addEventListener('click', () => {
+  backupDownloadRequested = false;
+  backupMenu.hidden = true;
+  backupSystem.setAttribute('aria-expanded', 'false');
+  backupPanel.hidden = true;
+  backupRow.hidden = true;
+  backupCreate.disabled = false;
+  byId('backup-start-tip').hidden = false;
+  byId('backup-empty').hidden = false;
+  byId('backup-time').textContent = '';
+  backupDownload.removeAttribute('href');
+  showBackupFeedback('請點選「系統管理」。');
+  backupSystem.focus();
+});
+const wealthForm = byId('wealth-form');
+const wealthOutput = byId('wealth-output');
+const wealthFeedback = byId('wealth-feedback');
+const wealthInputs = [...wealthForm.querySelectorAll('input')];
+const formatWealth = new Intl.NumberFormat('zh-TW');
+const inWan = (amount) => formatWealth.format(amount) + ' 萬元';
+
+wealthForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const [liquidAssets, fixedAssets, currentDebts, longDebts] = wealthInputs.map((input) => input.valueAsNumber);
+  const assets = liquidAssets + fixedAssets;
+  const debts = currentDebts + longDebts;
+  const net = assets - debts;
+  byId('wealth-assets').textContent = inWan(assets);
+  byId('wealth-debts').textContent = inWan(debts);
+  byId('wealth-net').textContent = inWan(net);
+  byId('wealth-equation').textContent = inWan(assets) + ' − ' + inWan(debts) + ' ＝ ' + inWan(net);
+  wealthOutput.hidden = false;
+  wealthOutput.focus();
+  wealthFeedback.textContent = liquidAssets === 300 && fixedAssets === 1200 && currentDebts === 20 && longDebts === 380
+    ? '練習完成！林家的資產淨值為 1,100 萬元。'
+    : '已依你輸入的金額計算。若要完成林家案例，請比對上方的四筆金額。';
+});
+wealthForm.addEventListener('input', () => {
+  wealthOutput.hidden = true;
+  wealthFeedback.textContent = '確認四筆金額後，按「開始試算」。';
+});
+wealthForm.addEventListener('reset', () => {
+  wealthOutput.hidden = true;
+  wealthFeedback.textContent = '請填入林家的四筆金額，再按「開始試算」。';
+  wealthInputs[0].focus();
+});
+const courseLinks = [...document.querySelectorAll('.course-index nav a')];
+function markCurrentCourse() {
+  const target = byId(location.hash.slice(1));
+  const course = target?.closest('article')?.getAttribute('aria-labelledby');
+  courseLinks.forEach((link) => {
+    if (link.hash === '#' + course) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('hashchange', markCurrentCourse);
+markCurrentCourse();
+const friendlyScenarios = [
+  {question:'客戶想找某家保險公司的理賠申請表，應從哪個入口找？', answer:'directory', reason:'保險公司指南可依公司找到理賠表單欄位。', hint:'想想哪個入口會先列出各家保險公司。'},
+  {question:'想找機車強制險的電子式保險證查詢入口，應點哪裡？', answer:'vehicle', reason:'電子式強制險保險證查詢可從「關貿-查強制險」進入。', hint:'這題要找的是汽機車強制險。'},
+  {question:'要進入勞保局的線上服務，應選哪個入口？', answer:'labor', reason:'「勞保局e化服務」會開啟勞保局的線上服務入口。', hint:'請找名稱中有「勞保局」的選項。'},
+  {question:'同仁要找公會的收件保額查詢入口，應點哪裡？', answer:'association', reason:'應選「公會-查收件保額」。', hint:'請留意題目中的「收件保額」。'}
+];
+const friendlyScenario = byId('friendly-scenario');
+const friendlyChoices = [...document.querySelectorAll('[data-friendly-answer]')];
+const friendlyFeedback = byId('friendly-feedback');
+const friendlyNext = byId('friendly-next');
+let friendlyIndex = 0;
+
+function showFriendlyFeedback(message, error = false) {
+  friendlyFeedback.textContent = message;
+  friendlyFeedback.dataset.error = String(error);
+}
+function showFriendlyScenario() {
+  friendlyScenario.textContent = '情境 ' + (friendlyIndex + 1) + '／' + friendlyScenarios.length + '　' + friendlyScenarios[friendlyIndex].question;
+  friendlyChoices.forEach((button) => { button.disabled = false; });
+  friendlyNext.hidden = true;
+  showFriendlyFeedback('請選一個對應的連結。');
+}
+friendlyChoices.forEach((button) => button.addEventListener('click', () => {
+  const scenario = friendlyScenarios[friendlyIndex];
+  if (button.dataset.friendlyAnswer !== scenario.answer) {
+    showFriendlyFeedback(scenario.hint + ' 再試一次。', true);
+    return;
+  }
+  friendlyChoices.forEach((choice) => { choice.disabled = true; });
+  const complete = friendlyIndex === friendlyScenarios.length - 1;
+  friendlyNext.hidden = complete;
+  showFriendlyFeedback((complete ? '四個情境都完成了！' : '答對了。') + ' ' + scenario.reason);
+  (complete ? byId('friendly-reset') : friendlyNext).focus();
+}));
+friendlyNext.addEventListener('click', () => {
+  friendlyIndex += 1;
+  showFriendlyScenario();
+  friendlyScenario.focus();
+});
+byId('friendly-reset').addEventListener('click', () => {
+  friendlyIndex = 0;
+  showFriendlyScenario();
+  friendlyScenario.focus();
+});
+showFriendlyScenario();
+</script>
+</body>
+</html>
